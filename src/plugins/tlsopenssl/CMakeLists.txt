@@ -12,6 +12,7 @@
 # limitations under the License.
 
 include (CheckFunctionExists)
+include (CheckIncludeFile)
 if(OPENSSL_FOUND AND OPENSSL_VERSION VERSION_GREATER_EQUAL "1.1.0")
   include_directories(${OPENSSL_INCLUDE_DIR})
   add_compile_definitions(OPENSSL_SUPPRESS_DEPRECATED)
@@ -36,9 +37,14 @@ if(OPENSSL_FOUND AND OPENSSL_VERSION VERSION_GREATER_EQUAL "1.1.0")
   set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
   set(CMAKE_REQUIRED_LIBRARIES "${OPENSSL_LIBRARIES}")
   check_function_exists(SSL_set_async_callback HAVE_OPENSSL_ASYNC)
+  check_include_file("openssl/engine.h" HAVE_OPENSSL_ENGINE)
 
   if (HAVE_OPENSSL_ASYNC)
     add_definitions(-DHAVE_OPENSSL_ASYNC)
+  endif()
+
+  if (HAVE_OPENSSL_ENGINE)
+    add_definitions(-DHAVE_OPENSSL_ENGINE)
   endif()
 
 
