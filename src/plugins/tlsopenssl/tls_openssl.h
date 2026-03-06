@@ -8,7 +8,9 @@
 #include <openssl/ssl.h>
 #include <openssl/conf.h>
 #include <openssl/err.h>
+#ifdef HAVE_OPENSSL_ENGINE
 #include <openssl/engine.h>
+#endif
 #include <vnet/plugin/plugin.h>
 #include <vpp/app/version.h>
 #include <vnet/tls/tls.h>
@@ -73,7 +75,9 @@ typedef struct openssl_main_
 
   X509_STORE *cert_store;
   u8 *ciphers;
+#ifdef HAVE_OPENSSL_ENGINE
   int engine_init;
+#endif
   int async;
   u32 record_size;
   u32 record_split_size;
@@ -90,8 +94,10 @@ int vpp_tls_async_init_event (tls_ctx_t *ctx, openssl_resume_handler *handler,
 			      transport_send_params_t *sp, int wr_size);
 int tls_async_openssl_callback (SSL * s, void *evt);
 int openssl_evt_free (int event_idx, u8 thread_index);
+#ifdef HAVE_OPENSSL_ENGINE
 void openssl_polling_start (ENGINE * engine);
 int openssl_engine_register (char *engine, char *alg, int async);
+#endif
 void openssl_async_node_enable_disable (u8 is_en);
 clib_error_t *tls_openssl_api_init (vlib_main_t * vm);
 int tls_openssl_set_ciphers (char *ciphers);

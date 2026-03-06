@@ -25,9 +25,11 @@ vl_api_tls_openssl_set_engine_t_handler (vl_api_tls_openssl_set_engine_t * mp)
 {
   vl_api_tls_openssl_set_engine_reply_t *rmp;
   openssl_main_t *om = &openssl_main;
+  int rv;
+
+#ifdef HAVE_OPENSSL_ENGINE
   char *engine, *alg;
   char *ciphers;
-  int rv;
 
   ciphers = (char *) &mp->ciphers;
   ciphers[63] = '\0';
@@ -40,6 +42,10 @@ vl_api_tls_openssl_set_engine_t_handler (vl_api_tls_openssl_set_engine_t * mp)
   alg[63] = '\0';
   rv = openssl_engine_register (engine, alg, mp->async_enable);
   om->async = mp->async_enable;
+#else
+  rv = VNET_API_ERROR_UNIMPLEMENTED;
+  clib_warning ("OpenSSL ENGINE API not available in this build");
+#endif
 
   REPLY_MACRO (VL_API_TLS_OPENSSL_SET_ENGINE_REPLY);
 }

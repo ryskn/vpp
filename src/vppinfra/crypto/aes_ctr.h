@@ -5,6 +5,13 @@
 #ifndef __crypto_aes_ctr_h__
 #define __crypto_aes_ctr_h__
 
+/* aes_ctr_ctx_t has const members that are initialized via
+   clib_aes_ctr_init() immediately after declaration */
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdefault-const-init-field-unsafe"
+#endif
+
 #include <vppinfra/clib.h>
 #include <vppinfra/vector.h>
 #include <vppinfra/cache.h>
@@ -186,5 +193,9 @@ clib_aes256_ctr (const aes_ctr_key_data_t *kd, const u8 *src, u32 n_bytes,
   clib_aes_ctr_init (&ctx, kd, iv, AES_KEY_256);
   clib_aes_ctr_transform (&ctx, src, dst, n_bytes, AES_KEY_256);
 }
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 #endif /* __crypto_aes_ctr_h__ */

@@ -5,7 +5,9 @@
 #include <vnet/vnet.h>
 #include <vnet/api_errno.h>
 #include <vlib/node_funcs.h>
+#ifdef HAVE_OPENSSL_ENGINE
 #include <openssl/engine.h>
+#endif
 #include <tlsopenssl/tls_openssl.h>
 #include <dlfcn.h>
 
@@ -77,10 +79,13 @@ typedef struct openssl_async_
   openssl_async_queue_t *queue_in_init;
   void (*polling) (void);
   u8 start_polling;
+#ifdef HAVE_OPENSSL_ENGINE
   ENGINE *engine;
+#endif
 
 } openssl_async_t;
 
+#ifdef HAVE_OPENSSL_ENGINE
 void qat_polling ();
 void qat_pre_init ();
 void qat_polling_config ();
@@ -100,6 +105,7 @@ struct engine_polling engine_list[] = {
   { "qat", qat_polling, qat_pre_init, qat_init_thread },
   { "dasync", dasync_polling, NULL, NULL }
 };
+#endif
 
 openssl_async_t openssl_async_main;
 static vlib_node_registration_t tls_async_process_node;
@@ -125,7 +131,9 @@ evt_pool_init (vlib_main_t * vm)
   vec_validate (om->queue_in_init, num_threads - 1);
 
   om->start_polling = 0;
+#ifdef HAVE_OPENSSL_ENGINE
   om->engine = 0;
+#endif
 
   for (i = 0; i < num_threads; i++)
     {
@@ -188,6 +196,7 @@ tls_async_evts_free_list (tls_ctx_t *ctx)
   clib_llist_free (async_ctx->hs_evt_list);
 }
 
+#ifdef HAVE_OPENSSL_ENGINE
 int
 openssl_engine_register (char *engine_name, char *algorithm, int async)
 {
@@ -263,6 +272,7 @@ openssl_engine_register (char *engine_name, char *algorithm, int async)
   return 0;
 
 }
+#endif
 
 static openssl_evt_t *
 openssl_evt_get (u32 evt_index)
@@ -537,6 +547,7 @@ event_handler (void *tls_async)
   return;
 }
 
+#ifdef HAVE_OPENSSL_ENGINE
  /* engine specific code to polling the response ring */
 void
 dasync_polling ()
@@ -581,6 +592,7 @@ qat_polling ()
       ENGINE_ctrl_cmd (om->engine, "POLL", 0, &poll_status, NULL, 0);
     }
 }
+#endif
 
 void
 openssl_async_polling ()

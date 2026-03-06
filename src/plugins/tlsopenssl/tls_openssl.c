@@ -1704,7 +1704,9 @@ tls_openssl_init (vlib_main_t * vm)
     }
   tls_register_engine (&openssl_engine, CRYPTO_ENGINE_OPENSSL);
 
+#ifdef HAVE_OPENSSL_ENGINE
   om->engine_init = 0;
+#endif
 
   /* default ciphers */
   tls_openssl_set_ciphers
@@ -1723,6 +1725,7 @@ VLIB_INIT_FUNCTION (tls_openssl_init) =
   .runs_after = VLIB_INITS("tls_init"),
 };
 
+#ifdef HAVE_OPENSSL_ENGINE
 static clib_error_t *
 tls_openssl_set_command_fn (vlib_main_t * vm, unformat_input_t * input,
 			    vlib_cli_command_t * cmd)
@@ -1800,6 +1803,7 @@ VLIB_CLI_COMMAND (tls_openssl_set_command, static) =
   .short_help = "tls openssl set [engine <engine name>] [alg [algorithm] [async]",
   .function = tls_openssl_set_command_fn,
 };
+#endif
 
 static clib_error_t *
 tls_openssl_set_tls_fn (vlib_main_t *vm, unformat_input_t *input,

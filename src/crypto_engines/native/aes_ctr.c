@@ -7,6 +7,12 @@
 #include <vppinfra/crypto/aes_ctr.h>
 #include <native/sha2.h>
 
+/* aes_ctr_ctx_t has const members initialized via clib_aes_ctr_init() */
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdefault-const-init-field-unsafe"
+#endif
+
 #if __GNUC__ > 4 && !__clang__ && CLIB_DEBUG == 0
 #pragma GCC optimize("O3")
 #endif
@@ -366,3 +372,7 @@ _ (192, 256, 16)
 _ (256, 256, 16)
 
 #undef _
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
